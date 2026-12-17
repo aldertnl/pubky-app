@@ -167,6 +167,11 @@ export const getDefaultHttpRelay = (): string => getRuntimeConfig().defaultHttpR
 export const getPkarrRelays = (): string[] => getRuntimeConfig().pkarrRelays;
 export const getTestnet = (): boolean => getRuntimeConfig().testnet;
 export const getDeployEnv = (): DeployEnv => getRuntimeConfig().deployEnv;
+/** Require a dedicated client ID so Arena never uses Pubky App's default registration. */
+export const getAccountsAuthorizationUrl = (): string | undefined => {
+  const { authClientId, accountsAuthorizationUrl } = getRuntimeConfig();
+  return authClientId ? accountsAuthorizationUrl : undefined;
+};
 
 // Optional Lock Server pubky the composer's lock flow signs into (undefined = Locks disabled).
 export const getLockServer = (): string | undefined => getRuntimeConfig().lockServer;

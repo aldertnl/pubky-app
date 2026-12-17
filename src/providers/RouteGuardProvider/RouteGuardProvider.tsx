@@ -125,6 +125,7 @@ export function RouteGuardProvider({ children }: RouteGuardProviderProps) {
     (session || inlineGateRun) &&
     restoreStatus === 'restoring' &&
     (pathname === AUTH_ROUTES.SIGN_IN ||
+      pathname === AUTH_ROUTES.ACCOUNTS_CALLBACK ||
       Object.values(ONBOARDING_ROUTES).some((route) => matchesAllowedRoute(pathname, route))),
   );
   const canBrowseWithoutSession =
@@ -298,6 +299,14 @@ export function RouteGuardProvider({ children }: RouteGuardProviderProps) {
     // No redirect needed if user has access to current route
     if (isRouteAccessible) return;
 
+    if (
+      status === AuthStatus.AUTHENTICATED &&
+      (pathname === AUTH_ROUTES.ACCOUNTS_CALLBACK || (pathname === AUTH_ROUTES.MIGRATION && search === 'from=arena'))
+    ) {
+      router.replace(APP_ROUTES.ARENA);
+      return;
+    }
+
     // An explicit Shop login returns to its validated wrapper URL after App authentication, from sign-in or from
     // the migration gate the sign-in detoured through (its query travels along, below). Ordinary route protection
     // keeps its existing target.
@@ -327,6 +336,10 @@ export function RouteGuardProvider({ children }: RouteGuardProviderProps) {
     // Only redirect if we have a target and we're not already there. A gated sign-in keeps its query through the
     // detour: the Shop return in it is honoured from /migration once the account is ready (ADR-0026).
     if (redirectTo && pathname !== redirectTo) {
+      if (pathname === AUTH_ROUTES.ACCOUNTS_CALLBACK && redirectTo === AUTH_ROUTES.MIGRATION) {
+        router.replace(`${redirectTo}?from=arena`);
+        return;
+      }
       const keepsQuery = pathname === AUTH_ROUTES.SIGN_IN && redirectTo === AUTH_ROUTES.MIGRATION && search !== '';
       router.push(keepsQuery ? `${redirectTo}?${search}` : redirectTo);
     }

@@ -20,6 +20,9 @@ export const SOCIAL_V1_APP_CAPABILITIES = [
   '/priv/app.pubky/v1/:rw',
 ] as const satisfies readonly Capabilities[];
 
+/** Arena needs the social trees and the app's private namespace for the migration gate. */
+export const ARENA_CAPABILITIES = [APP_CAPABILITIES, ...SOCIAL_V1_APP_CAPABILITIES].join(',') as Capabilities;
+
 /**
  * Additional scopes requested when Locks is used and current permissions are insufficient.
  * `/priv/social/:rw` covers the Locks reader files of builds before #3206: read until they are copied, and

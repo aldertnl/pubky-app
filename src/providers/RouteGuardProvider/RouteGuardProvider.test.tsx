@@ -92,6 +92,7 @@ vi.mock('@/providers/RouteGuardProvider/RouteGuardProvider.constants', () => ({
         '/',
         '/login',
         '/sign-in',
+        '/auth/callback',
         '/landing',
         '/home',
         '/arena',
@@ -193,6 +194,20 @@ describe('RouteGuardProvider — migration resync', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
+
+  it.each(['/auth/callback?launch=1', '/auth/callback', '/migration?from=arena'])(
+    'opens Arena for a signed-in user at %s',
+    (path) => {
+      window.history.replaceState(null, '', path);
+      mocks.pathname = location.pathname;
+      try {
+        render(<RouteGuardProvider>Signing in</RouteGuardProvider>);
+        expect(mocks.mockRouterReplace).toHaveBeenCalledWith('/arena');
+      } finally {
+        window.history.replaceState(null, '', '/');
+      }
+    },
+  );
 
   it.each([
     ['/shop/marketplace/listing/abc?checkout=1#payment', '/shop/marketplace/listing/abc?checkout=1#payment'],

@@ -225,6 +225,22 @@ If build-time environment validation fails, you'll see detailed error messages:
 
 If deployed runtime config is missing or invalid, the server exits at boot with the full list of required `PUBKY_RUNTIME_*` variables.
 
+### Arena sign-in from Pubky Accounts
+
+The staging preview sets `PUBKY_RUNTIME_AUTH_CLIENT_ID=arena.staging.pubky.app` and
+`PUBKY_RUNTIME_ACCOUNTS_AUTHORIZATION_URL=https://pubky-accounts.vercel.app/authorize`.
+Set the same two variables on a staging Vercel deployment. Leaving the endpoint unset disables the flow.
+
+In the [Accounts catalog](https://github.com/pubky/pubky-accounts/blob/main/src/apps/catalog.ts),
+register that client ID and the exact HTTPS URL `<origin>/auth/callback`. Launch
+`<origin>/auth/callback?launch=1`. Allow only `APP_CAPABILITIES` and `SOCIAL_V1_APP_CAPABILITIES`
+from [auth.ts](../src/config/auth.ts). After sign-in and any required migration, Arena opens at `/arena`.
+A signed-in visitor keeps their session. A declined request returns to sign-in.
+
+For production, register the production callback and its own stable ID (for example `arena.pubky.app`),
+then set those two variables to that ID and the production Accounts HTTPS `/authorize` endpoint.
+Changing the client ID requires users with an older grant to sign in again.
+
 ### Grant authentication identity
 
 `PUBKY_RUNTIME_AUTH_CLIENT_ID` overrides the stable application identity shown to signers.
